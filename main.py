@@ -1,3 +1,5 @@
+#!/usr/bin/python3
+
 from tools.interaction.speak import speak
 from tools.interaction.get_audio import get_audio
 from tools.AI.ai import ai
