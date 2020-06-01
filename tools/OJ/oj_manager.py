@@ -1,37 +1,25 @@
 import os
 import subprocess
 import json
+from termcolor import colored as clr , cprint
 
-class Cp:
+class bcolors:
+    HEADER = '\033[95m'
+    OKBLUE = '\033[94m'
+    OKGREEN = '\033[92m'
+    WARNING = '\033[93m'
+    FAIL = '\033[91m'
+    ENDC = '\033[0m'
+    BOLD = '\033[1m'
+    UNDERLINE = '\033[4m'
 
-    def login():
-        try :
-            oj = input("Enter judge link : ")
-            username = input("Enter your username : ")
-            password = input("Enter the password : ")
-            cmd = "USERNAME=$USERNAME PASSWORD=$PASS oj-api login-service " + oj + '> .status'
-            cmd = cmd.replace("$USERNAME",username) 
-            cmd = cmd.replace("$PASS",password) 
-            print(cmd)
-            os.system(cmd)
-            with open('.status','r') as f:
-                cp = f.read()
-            cp = json.loads(cp)
-            if cp["result"]['loggedIn']:
-                print("Logged in uccessfully....")
-            else :
-                print("Login failed.")
-            os.remove('.status')
-        except Exception as e:
-            # print(e)
-            print("Login failed. (Sad)")
-            pass
+class Cp_Problem:
 
     def fetch_problem(url = ''):
         try :
             if url == '':
                 url = input('Enter the url : ')
-            print('-'*55)
+            cprint('-'*55,'magenta')
             # os.system(cmd)
             cmd = 'oj-api get-problem ' + url
             cmd = list(cmd.split())
@@ -78,21 +66,126 @@ class Cp:
                             fin.write(case['input'])
                         with open(os.path.join(path,fileName_out) ,'w') as fout:
                             fout.write(case['output'])
+                    cprint(result,'green')
 
                 except Exception as e:
                     print(e)
                 
             else :
                 result = "Wrong url."
+                cprint(result,'result')
 
-            print('-'*55)
-            print(result)
+            cprint('-'*55,'magenta')
+            
         except Exception as e:
             print('-'*55)
-            print(e)
-            print("Sorry Can't Fetch.")
+            # print(e)
+            cprint("Sorry Can't Fetch.",'red')
 
-    def test_program():
+
+class Cp_login:
+
+    def login():
+        try :
+            cprint('Enter judge link : ','cyan',end='')
+            oj = input()
+            cprint('Enter your username : ','cyan',end='')
+            username = input()
+            cprint('Enter your password : ','cyan',end='')
+            password = input()
+            cmd = "USERNAME=$USERNAME PASSWORD=$PASS oj-api login-service " + oj + '> .status'
+            cmd = cmd.replace("$USERNAME",username) 
+            cmd = cmd.replace("$PASS",password) 
+            # print(cmd)
+            os.system(cmd)
+            with open('.status','r') as f:
+                cp = f.read()
+            cp = json.loads(cp)
+            if cp["result"]['loggedIn']:
+                cprint("Logged in uccessfully....",'green')
+            else :
+                cprint("Login failed.",'red')
+            os.remove('.status')
+        except Exception as e:
+            # print(e)
+            cprint("Login failed. (Sad)",'red')
+            pass
+
+class Cp_Test:
+
+    def test_it(self, file_name):
+        try :
+            pt='-'*20+file_name+'-'*20
+            cprint(pt,'magenta')
+            pt = (' '*17+"...Testing...")
+            print(clr(pt,'blue'))
+            cmd = "g++ "+file_name+" && oj t"
+            # cmd = 'g++ '+file_name+' -o a.out'
+            os.system(cmd)
+            # cmd_all =[['g++',file_name,'-o','a.out'] , ['oj','t']]
+            # cmd_all =[['oj','t']]
+            # print(cmd)
+            # for i in cmd_all:
+            #     cp = subprocess.run(i, universal_newlines=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            # result = cp.stderr
+            # result = result.replace('test failed',clr('test failed','red'))
+            # result = result.replace('WA',clr('WA','red'))
+            # result = result.replace('AC',clr('AC','green'))
+            # print(result)
+            pt = ('-'*20+'-'*len(file_name)+'-'*20)
+            cprint(pt,'magenta')
+        except Exception as e:
+            print(e)
+            cprint("Got some error. :(",'red')
+
+    def find_files(self,file_name=''):
+
+        file_list = []
+        # print(file_name)
+        supported_ext = ['cpp','py']
+        for file in os.listdir(os.getcwd()):
+            try :
+                ext = file.rsplit(sep='.',maxsplit=1)
+                for i in supported_ext:
+                    if ext[1] == i:
+                        if file_name in file:
+                            file_list.append(file)
+            except:
+                pass
+        # print(file_list)
+        sz = len(file_list)
+        if sz == 1:
+            self.test_it(file_list[0])
+        elif sz > 1:
+            no = 1
+            cprint("All the available files are given below.\n",'yellow')
+            for file in file_list:
+                pt = (' '*4+str(no)+') '+file)
+                cprint(pt,'blue')
+                no += 1
+            print()
+            while True:
+                cprint("Select the file index : ",'cyan',end='')
+                index = int(input())
+                if index == 0:
+                    cprint("Testing operation cancelled.",'red')
+                    break
+                elif index < no:
+                    self.test_it(file_list[index-1])
+                    break
+                else:
+                    cprint("You have entered the wrong index.Please try again.",'red')
+        else :
+            cprint("NO FILE FOUND :(",'red')
+
+
 
 if __name__ == "__main__":
-    Cp.fetch_problem()
+    # # obj = Cp_Problem()
+    # # Cp_Problem.fetch_problem()
+    Cp_login.login()
+    # obj = Cp_Test()
+    # obj.find_files()
+    # cprint("Enter something for testing purpose : ",'cyan',end='')
+    # x = input()
+    # cprint(x,'blue')
