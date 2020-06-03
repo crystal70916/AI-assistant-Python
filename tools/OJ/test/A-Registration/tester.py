@@ -1,7 +1,9 @@
-from termcolor import cprint 
+from termcolor import cprint
 import os , time
 import subprocess
 from itertools import zip_longest
+from subprocess import STDOUT, check_output
+
 
 TLE = 4
 
@@ -42,16 +44,15 @@ class Cp_my_tester:
         cprint('  '+'-'*(len(pt)-2),'yellow')
 
     def sub_process(self,cmd,value):
-        tle = False
-        try :
-            x = subprocess.call(cmd,stdin=subprocess.PIPE,stdout=subprocess.PIPE,timeout=TLE)
-            with x.stdin as f:
-                f.write(value.encode())
-                result = (x.communicate()[0]).decode('utf-8')
-        except :
-            result = "$TLE$"
-            tle = True
-        return (result,tle)
+        # x = subprocess.check_output(cmd,stdin = subprocess.PIPE, stderr=STDOUT, timeout=10)
+        # print(x)
+        x = subprocess.Popen(cmd,stdin=subprocess.PIPE,stdout=subprocess.PIPE)
+        with x.stdin as f:
+            f.write(value.encode())
+            result = (x.communicate()[0]).decode('utf-8')
+            # print(result)
+        
+        return result
 
     def test(self,file_name):
         path = os.getcwd()
@@ -83,7 +84,6 @@ class Cp_my_tester:
         failed = 0
         test_files =[]
         cases = 0
-        is_tle = False
         for file in lt:
             ext = file.rsplit(sep='.',maxsplit=1)
             # print(f'file = {ext}')
@@ -117,42 +117,31 @@ class Cp_my_tester:
                 value = f.read()
             t = time.time()
             result = self.sub_process(['./test.out'],value)
-            tle = result[1]
-            result = result[0]
-            # print(tle)
+
             t = time.time() - t
             if t > st:
                 st = t
                 slowest = ext[0]
-            t = '{:.4}'.format(t) + 'sec'
+            t = '{:.4}'.format(t)
             # print('code :\n',result)
             print()
             cprint('  * '+ext[0],'yellow')
-            cprint('  * Time : ','cyan',end='')
-            if tle :
-                cprint('TLE','red')
-                is_tle = True
-            else :
-                cprint(t,'cyan')
+            cprint('  * Time : '+t+' s','cyan')
             with open(os.path.join(file_path,out)) as f:
                 ans = f.read()
             # print('Expected :\n',ans)
-            if tle == False and result == ans:
+            if result == ans:
                 cprint('  * Passed','green')
                 passed += 1
             else :
                 cprint('  * WA','red')
                 failed += 1
-                if tle == False:
-                    self.different(value,result,ans,ext[0])
+                self.different(value,result,ans,ext[0])
 
         print()
         st = f'{st:.4f}'
-        pt = f' # Slowest : '
-        cprint(pt,'blue', end='')
-        if is_tle :
-            cprint('TLE','red',end='')
-        cprint(' ['+slowest+']','blue')
+        pt = f' # Slowest : {st} [{slowest}]'
+        cprint(pt,'blue')
         pt = (f' # Status : {passed} / {passed+failed} ')
         cprint(pt,'yellow')
         if failed == 0:
