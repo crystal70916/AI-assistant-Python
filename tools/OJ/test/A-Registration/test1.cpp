@@ -8,7 +8,6 @@ int main(){
     cin >> s >> p;
     
     s += p[p.size()-1];
-
     cout << (s==p?"Yes":"No") << endl ;
 
     return 0 ;
