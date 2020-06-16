@@ -539,7 +539,14 @@ class Cp_add_test:
 
         return content
 
-
+    def test_print(self,name,value):
+        pt = '-'*22+name+'-'*22
+        cprint(pt,'magenta')
+        value = value.split(sep='\n')
+        for x in value:
+            x = '  '+ x
+            print(x)
+        
     def add_case(self , no = 1,name='Custom-'):
         """  function for adding testcases """
         try :
@@ -572,7 +579,24 @@ class Cp_add_test:
 
             fileName_in = name+str(no).zfill(2)+'.in'
             fileName_out = name+str(no).zfill(2)+'.out'
-            # print(fileName_in)
+            print()
+            
+            self.test_print(fileName_in,x)
+            self.test_print(fileName_out,y)
+            
+            cprint('-'*55,'magenta')
+
+            cprint("Do you want to add this testcase(y/n) :",'cyan',end='')
+            confirm = input().lower()
+
+            positive = ['y','yes']
+            if confirm in positive:
+                pass
+
+            else :
+                cprint("Cancelled.",'red')
+                return
+
             no += 1
             with open(os.path.join(path_name,fileName_in),'w') as fin:
                 fin.write(x)
@@ -1177,7 +1201,7 @@ class Cp_ext:
             if base_name != contest_name:
                 if not os.path.isdir(contest_name):
                     os.mkdir(contest_name)
-                    # print("directory created")
+                cprint(f"Folder '{contest_name}' is created. The problems will be parsed into this folder.",'green')
                 os.chdir(os.path.join(base,contest_name))
             
             # print(os.getcwd())
@@ -1263,8 +1287,53 @@ class Cp_ext:
 
         cprint(f'Total {cnt} problems fetched.','blue')
 
+help_keys = ['-h','help']
 
+def help():
+    """All the available arguments are listed here"""
+    pt = '-'*18+"cp command arguments"+'-'*18
+    cprint(pt,'magenta')
+    print()
 
+    cprint('\t-> parse : ','yellow',end='')
+    cprint('To parse problem or contest via competitive companion extension','cyan')
+
+    cprint('\t-> listen : ','yellow',end='')
+    cprint('To parse problem or contest via competitive companion extension','cyan')
+
+    cprint('\t-> test : ','yellow',end='')
+    cprint('To test code against testcases','cyan')
+
+    cprint('\t-> add : ','yellow',end='')
+    cprint('To add testcase','cyan')
+
+    cprint('\t-> brute : ','yellow',end='')
+    cprint('To bruteforce solution','cyan')
+
+    cprint('\t-> gen : ','yellow',end='')
+    cprint('To generate tescase generator','cyan')
+
+    cprint('\t-> setup : ','yellow',end='')
+    cprint('To generate sol.cpp , brute.cpp and tescase generator in a single command','cyan')
+
+    cprint('\t-> -t "filename": ','yellow',end='')
+    cprint('To generate "filename" from template','cyan')
+
+    cprint('\t-> login: ','yellow',end='')
+    cprint('To login into online judge','cyan')
+
+    cprint('\t-> submit: ','yellow',end='')
+    cprint('To submit problem','cyan')
+
+    cprint('\t-> problem : ','yellow',end='')
+    cprint('To parse problem manually','cyan')
+
+    cprint('\t-> contest : ','yellow',end='')
+    cprint('To parse contest manually','cyan')
+
+    print()
+    cprint('-'*len(pt),'magenta')
+    
 
 def cp_manager(msg):
     
@@ -1322,8 +1391,11 @@ def cp_manager(msg):
     elif 'gen' in msg:
         obj = Cp_setup()
         obj.gen_py()
+    elif msg in help_keys:
+        help()
     else :
         cprint('Arguments Error','red')
+        help()
 
 def if_cp_type(msg):
     # print(msg)
