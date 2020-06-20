@@ -38,7 +38,7 @@ def install_command_system():
 
 def install_speaking_system():
     x = platform.lower()
-    pt = '-'*17 + "Installing voice command system" + '-'*17
+    pt = '-'*17 + "Installing speaking system" + '-'*17
     cprint(pt,'magenta')
     print()
     s =  """ Packages are need to install,\n\n\t1)pyttsx3\n\n If you face any problem, install them manually.\n"""
@@ -59,5 +59,24 @@ def install_speaking_system():
     print()
     cprint('-'*len(pt),'magenta')
 
+
+
+
+def speed_up():
+
+    pt = '-'*17 + "Speeding up system" + '-'*17
+    cprint(pt,'magenta')
+    print()
+    s =  """ Packages are need to install,\n\n\t1)python-Levenshtein-wheels\n\t2)python-Levenshtein\n\n If you face any problem, install them manually.\n"""
+    cprint(s,'yellow')
+
+    os.system("pip install python-Levenshtein-wheels")
+    os.system("pip install python-Levenshtein")
+
+    print()
+    cprint('-'*len(pt),'magenta')
+
+
+
 if __name__ == "__main__":
-    install_speaking_system()
+    speed_up()
